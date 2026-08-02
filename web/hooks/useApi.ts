@@ -107,3 +107,13 @@ export function useStartRun() {
     },
   });
 }
+
+export function useReset() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.reset(),
+    onSuccess: () => {
+      void qc.invalidateQueries();
+    },
+  });
+}

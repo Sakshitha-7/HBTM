@@ -1,14 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink, Play } from "lucide-react";
-import { PrimaryButton } from "@/components/ui/Buttons";
+import { useRouter } from "next/navigation";
+import { ExternalLink, Play, RotateCcw } from "lucide-react";
+import { OutlineButton, PrimaryButton } from "@/components/ui/Buttons";
 import { HardCard } from "@/components/ui/HardCard";
 import { MediaPrefsPicker } from "@/components/ui/MediaPrefsPicker";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { StringListEditor } from "@/components/ui/StringListEditor";
 import { Toggle } from "@/components/ui/Toggle";
-import { useDigestInfo, useRunStatus, useSettings, useStartRun, useUpdateSettings } from "@/hooks/useApi";
+import { useDigestInfo, useReset, useRunStatus, useSettings, useStartRun, useUpdateSettings } from "@/hooks/useApi";
 import { formatDate } from "@/lib/utils";
 import type { Profile, Settings } from "@/lib/types";
 
@@ -144,6 +145,7 @@ export default function SettingsPage() {
           )}
         </HardCard>
 
+        <ResetPanel onAck={flash} />
         <RunPanel onAck={flash} />
 
         {ack ? (
@@ -151,6 +153,34 @@ export default function SettingsPage() {
         ) : null}
       </div>
     </div>
+  );
+}
+
+function ResetPanel({ onAck }: { onAck: (msg: string) => void }) {
+  const router = useRouter();
+  const reset = useReset();
+
+  function handleReset() {
+    reset.mutate(undefined, {
+      onSuccess: (res) => {
+        onAck(res.ack);
+        router.push("/onboarding");
+      },
+    });
+  }
+
+  return (
+    <HardCard className="p-6">
+      <h2 className="text-xl font-bold text-neutral-900 tracking-[-0.02em]">Re-run onboarding</h2>
+      <p className="mt-1 text-sm text-neutral-600">
+        Resets your seed profile so you can re-draw your compass from step one.
+      </p>
+      <div className="mt-4">
+        <OutlineButton size="sm" onClick={handleReset} disabled={reset.isPending}>
+          <RotateCcw size={14} /> {reset.isPending ? "Resetting…" : "Re-run onboarding"}
+        </OutlineButton>
+      </div>
+    </HardCard>
   );
 }
 

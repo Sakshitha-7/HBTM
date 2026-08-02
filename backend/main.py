@@ -183,6 +183,20 @@ def onboard(payload: dict[str, Any]) -> dict[str, Any]:
     return {"ok": True, "ack": "Compass set. Your daily curation now knows which way you're headed."}
 
 
+@app.post("/api/reset")
+def reset_session() -> dict[str, Any]:
+    def _reset(state: dict[str, Any]) -> None:
+        state["onboarded"] = False
+        state["profile"] = {
+            "who_now": "",
+            "aspirations": [],
+            "habits": [],
+            "media_prefs": {"reading": True, "video": True, "audio": True, "in_person": True},
+        }
+    store.mutate(_reset)
+    return {"ok": True, "ack": "Session reset. Re-enter your seed profile on onboarding."}
+
+
 @app.get("/api/journey")
 def journey() -> dict[str, Any]:
     state = store.load()

@@ -68,6 +68,8 @@ export const api = {
   onboard: (profile: Profile) =>
     request<AckResponse>("/api/onboard", { method: "POST", body: JSON.stringify(profile) }),
 
+  reset: () => request<AckResponse>("/api/reset", { method: "POST" }),
+
   mentors: () => request<MentorsResponse>("/api/mentors"),
 
   progress: () => request<ProgressResponse>("/api/progress"),
